@@ -1,0 +1,348 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Unit {
+  GRAM
+  KILOGRAM
+  MILLILITER
+  LITER
+  UNIT
+  PACKAGE
+  DOZEN
+}
+
+enum FoodCategory {
+  FRESH
+  FROZEN
+  PANTRY
+  DRY_GOODS
+}
+
+enum StorageLocation {
+  FRIDGE
+  FREEZER
+  PANTRY_SHELF
+  OTHER
+}
+
+enum RecipePrepType {
+  DAILY_FRESH
+  FREEZER_BATCH
+  BOTH
+}
+
+enum InventoryKind {
+  RAW_INGREDIENT
+  PREPARED_BATCH
+}
+
+enum InventoryStatus {
+  ACTIVE
+  DEPLETED
+  DISCARDED
+}
+
+enum PlanStatus {
+  PLANNING
+  SHOPPING
+  ACTIVE
+  CLOSED
+}
+
+enum PlanCadence {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+}
+
+enum ShoppingListStatus {
+  DRAFT
+  ACTIVE
+  DONE
+}
+
+enum PurchaseTiming {
+  STOCK_UP
+  FRESH_NOW
+  REFRESH_LATER
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+}
+
+enum MealDestination {
+  EATEN_NOW
+  FRIDGE_LEFTOVER
+  FREEZER_BATCH
+}
+
+model User {
+  id              String   @id @default(cuid())
+  username        String   @unique
+  displayName     String
+  passwordHash    String
+  isCatalogSource Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  ingredients    Ingredient[]
+  recipes        Recipe[]
+  inventoryItems InventoryItem[]
+  monthlyPlans   MonthlyPlan[]
+  shoppingLists  ShoppingList[]
+  purchases      Purchase[]
+  mealLogs       MealLog[]
+  deliveryLogs   DeliveryLog[]
+}
+
+model Ingredient {
+  id                   String       @id @default(cuid())
+  userId               String
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                 String
+  category             FoodCategory
+  defaultUnit          Unit
+  typicalShelfLifeDays Int?
+  referenceUnitCost    Decimal?     @db.Decimal(10, 2)
+  isStaple             Boolean      @default(false)
+  stapleQuantity       Decimal?     @db.Decimal(10, 3)
+  priceSourceName      String?
+  priceSourceProduct   String?
+  priceSourceUrl       String?
+  pricePackageLabel    String?
+  purchaseUnitQuantity Decimal?     @db.Decimal(10, 3)
+  soldByWeight         Boolean      @default(false)
+  priceCheckedAt       DateTime?
+  barcode              String?
+  substitutionGroup    String?
+  createdAt            DateTime     @default(now())
+
+  recipeIngredients RecipeIngredient[]
+  inventoryItems    InventoryItem[]
+  shoppingListItems ShoppingListItem[]
+  purchaseItems     PurchaseItem[]
+
+  @@unique([userId, name])
+  @@unique([userId, barcode])
+  @@index([userId])
+}
+
+model Recipe {
+  id               String         @id @default(cuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  servings         Int
+  prepType         RecipePrepType
+  tags             String[]       @default([])
+  instructions     String?
+  estimatedMinutes Int?
+  emoji            String?
+  isFavorite       Boolean        @default(false)
+  mealTypes        MealType[]     @default([])
+  lastCookedAt     DateTime?
+  timesCooked      Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  ingredients       RecipeIngredient[]
+  plannedIn         PlannedRecipe[]
+  mealLogs          MealLog[]
+  producedBatches   InventoryItem[]    @relation("BatchSource")
+  components        RecipeComponent[]  @relation("RecipeComponents")
+  usedAsComponentIn RecipeComponent[]  @relation("UsedAsComponent")
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredientId String
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  quantity     Decimal    @db.Decimal(10, 3)
+
+  @@unique([recipeId, ingredientId])
+}
+
+/// Un ingrediente "de lote preparado": esta receta necesita porciones ya
+/// cocinadas de otra receta (ej: "Milanesas con puré" necesita porciones
+/// de "Milanesas de pollo al horno" guardadas en el freezer/heladera).
+model RecipeComponent {
+  id                String @id @default(cuid())
+  recipeId          String
+  recipe            Recipe @relation("RecipeComponents", fields: [recipeId], references: [id], onDelete: Cascade)
+  componentRecipeId String
+  componentRecipe   Recipe @relation("UsedAsComponent", fields: [componentRecipeId], references: [id])
+  portionsNeeded    Int
+
+  @@unique([recipeId, componentRecipeId])
+}
+
+model InventoryItem {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind            InventoryKind
+  ingredientId    String?
+  ingredient      Ingredient?     @relation(fields: [ingredientId], references: [id])
+  sourceRecipeId  String?
+  sourceRecipe    Recipe?         @relation("BatchSource", fields: [sourceRecipeId], references: [id])
+  quantity        Decimal         @db.Decimal(10, 3)
+  storageLocation StorageLocation
+  purchaseDate    DateTime?
+  expirationDate  DateTime?
+  cost            Decimal?        @db.Decimal(10, 2)
+  status          InventoryStatus @default(ACTIVE)
+  notes           String?
+  createdAt       DateTime        @default(now())
+
+  usages MealLogIngredientUsage[]
+
+  @@index([userId])
+}
+
+model MonthlyPlan {
+  id                       String      @id @default(cuid())
+  userId                   String
+  user                     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monthStart               DateTime
+  budgetAmount             Decimal     @db.Decimal(10, 2)
+  deliveryBaselineEstimate Decimal?    @db.Decimal(10, 2)
+  cadence                  PlanCadence @default(MONTHLY)
+  householdSize            Int         @default(1)
+  status                   PlanStatus  @default(PLANNING)
+  createdAt                DateTime    @default(now())
+
+  plannedRecipes PlannedRecipe[]
+  shoppingLists  ShoppingList[]
+
+  @@unique([userId, monthStart])
+  @@index([userId])
+}
+
+model PlannedRecipe {
+  id             String      @id @default(cuid())
+  monthlyPlanId  String
+  monthlyPlan    MonthlyPlan @relation(fields: [monthlyPlanId], references: [id], onDelete: Cascade)
+  recipeId       String
+  recipe         Recipe      @relation(fields: [recipeId], references: [id])
+  plannedBatches Int
+
+  @@unique([monthlyPlanId, recipeId])
+}
+
+model ShoppingList {
+  id             String             @id @default(cuid())
+  userId         String
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monthlyPlanId  String?
+  monthlyPlan    MonthlyPlan?       @relation(fields: [monthlyPlanId], references: [id])
+  status         ShoppingListStatus @default(DRAFT)
+  isSmart        Boolean            @default(false)
+  estimatedCost  Decimal?           @db.Decimal(10, 2)
+  targetPortions Int?
+  createdAt      DateTime           @default(now())
+
+  items     ShoppingListItem[]
+  purchases Purchase[]
+
+  @@index([userId])
+}
+
+model ShoppingListItem {
+  id                String         @id @default(cuid())
+  shoppingListId    String
+  shoppingList      ShoppingList   @relation(fields: [shoppingListId], references: [id], onDelete: Cascade)
+  ingredientId      String
+  ingredient        Ingredient     @relation(fields: [ingredientId], references: [id])
+  neededQuantity    Decimal        @db.Decimal(10, 3)
+  estimatedUnitCost Decimal?       @db.Decimal(10, 2)
+  purchaseTiming    PurchaseTiming @default(STOCK_UP)
+  buyAfter          DateTime
+  reason            String?
+  purchased         Boolean        @default(false)
+
+  @@unique([shoppingListId, ingredientId, buyAfter])
+}
+
+model Purchase {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shoppingListId String?
+  shoppingList   ShoppingList? @relation(fields: [shoppingListId], references: [id])
+  purchaseDate   DateTime      @default(now())
+  store          String?
+  totalCost      Decimal       @db.Decimal(10, 2)
+  notes          String?
+
+  items PurchaseItem[]
+
+  @@index([userId])
+}
+
+model PurchaseItem {
+  id           String      @id @default(cuid())
+  purchaseId   String
+  purchase     Purchase    @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  ingredientId String?
+  ingredient   Ingredient? @relation(fields: [ingredientId], references: [id])
+  description  String?
+  quantity     Decimal     @db.Decimal(10, 3)
+  cost         Decimal     @db.Decimal(10, 2)
+}
+
+model MealLog {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date             DateTime        @default(now())
+  recipeId         String?
+  recipe           Recipe?         @relation(fields: [recipeId], references: [id])
+  portionsMade     Int
+  portionsEatenNow Int
+  destination      MealDestination
+  createdAt        DateTime        @default(now())
+
+  ingredientUsages MealLogIngredientUsage[]
+
+  @@index([userId])
+}
+
+model MealLogIngredientUsage {
+  id              String        @id @default(cuid())
+  mealLogId       String
+  mealLog         MealLog       @relation(fields: [mealLogId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+  quantityUsed    Decimal       @db.Decimal(10, 3)
+}
+
+/// Un dia en que se pidio delivery en lugar de cocinar/comer del stock.
+/// Rompe la racha "sin delivery" ese dia y alimenta la comparacion real de gasto.
+model DeliveryLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  cost      Decimal? @db.Decimal(10, 2)
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@index([userId])
+}

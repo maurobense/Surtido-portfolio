@@ -1,0 +1,370 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+
+  --color-bg: oklch(98% 0.008 70);
+  --color-surface: oklch(99% 0.005 70);
+  --color-ink: oklch(17% 0.014 35);
+
+  --color-stone-50: oklch(98% 0.008 70);
+  --color-stone-100: oklch(96% 0.01 65);
+  --color-stone-200: oklch(92% 0.014 65);
+  --color-stone-300: oklch(86% 0.016 60);
+  --color-stone-400: oklch(74% 0.02 55);
+  --color-stone-500: oklch(60% 0.022 50);
+  --color-stone-600: oklch(48% 0.02 45);
+  --color-stone-700: oklch(36% 0.018 40);
+  --color-stone-800: oklch(26% 0.016 35);
+  --color-stone-900: oklch(17% 0.014 35);
+
+  --color-tomate-100: oklch(95% 0.03 38);
+  --color-tomate-200: oklch(90% 0.06 38);
+  --color-tomate-300: oklch(83% 0.10 38);
+  --color-tomate-400: oklch(74% 0.15 37);
+  --color-tomate-500: oklch(64% 0.19 36);
+  --color-tomate-600: oklch(56% 0.20 32);
+  --color-tomate-700: oklch(47% 0.18 28);
+  --color-tomate-800: oklch(37% 0.14 26);
+  --color-tomate-900: oklch(27% 0.10 24);
+
+  --color-albahaca-100: oklch(95% 0.025 148);
+  --color-albahaca-200: oklch(89% 0.05 148);
+  --color-albahaca-300: oklch(81% 0.08 148);
+  --color-albahaca-400: oklch(71% 0.11 148);
+  --color-albahaca-500: oklch(61% 0.13 148);
+  --color-albahaca-600: oklch(52% 0.13 148);
+  --color-albahaca-700: oklch(43% 0.115 148);
+  --color-albahaca-800: oklch(34% 0.09 148);
+  --color-albahaca-900: oklch(25% 0.06 148);
+
+  --color-mostaza-100: oklch(96% 0.03 88);
+  --color-mostaza-200: oklch(91% 0.06 86);
+  --color-mostaza-300: oklch(85% 0.10 84);
+  --color-mostaza-400: oklch(79% 0.135 82);
+  --color-mostaza-500: oklch(73% 0.15 80);
+  --color-mostaza-600: oklch(64% 0.145 76);
+  --color-mostaza-700: oklch(53% 0.12 72);
+  --color-mostaza-800: oklch(41% 0.09 68);
+  --color-mostaza-900: oklch(29% 0.06 65);
+
+  --color-guindilla-100: oklch(95% 0.025 25);
+  --color-guindilla-200: oklch(89% 0.05 24);
+  --color-guindilla-300: oklch(81% 0.09 23);
+  --color-guindilla-400: oklch(70% 0.15 22);
+  --color-guindilla-500: oklch(58% 0.19 20);
+  --color-guindilla-600: oklch(50% 0.20 18);
+  --color-guindilla-700: oklch(42% 0.18 16);
+  --color-guindilla-800: oklch(33% 0.14 15);
+  --color-guindilla-900: oklch(24% 0.09 14);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px oklch(35% 0.02 40 / 0.08), 0 1px 1px oklch(35% 0.02 40 / 0.06);
+  --shadow-md: 0 4px 14px oklch(35% 0.03 38 / 0.10), 0 2px 4px oklch(35% 0.02 40 / 0.06);
+  --shadow-lg: 0 16px 40px oklch(30% 0.04 36 / 0.16), 0 4px 10px oklch(30% 0.03 36 / 0.08);
+  --shadow-glow-tomate: 0 0 0 1px oklch(64% 0.19 36 / 0.25), 0 10px 26px oklch(64% 0.19 36 / 0.30);
+  --shadow-glow-albahaca: 0 10px 30px oklch(61% 0.13 148 / 0.35);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background: var(--color-tomate-300);
+  }
+
+  html {
+    background: var(--color-bg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  main a:hover {
+    text-decoration: underline;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-tomate-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .money {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .micro-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes bounce-check {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+  50% {
+    transform: scale(1.15) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes confetti-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: var(--fly-to) rotate(220deg);
+  }
+}
+
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.06) rotate(2deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(58% 0.19 20 / 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 5px oklch(58% 0.19 20 / 0);
+  }
+}
+
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modo Súper — interacción de "agarrar" (pesada y sellado) */
+@keyframes row-thud {
+  0% {
+    transform: scale(1) translateX(0);
+  }
+  40% {
+    transform: scale(1.015) translateX(3px);
+  }
+  100% {
+    transform: scale(1) translateX(0);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(64% 0.19 36 / 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px oklch(64% 0.19 36 / 0);
+  }
+}
+
+@keyframes fade-in-simple {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-bounce-check {
+  animation: bounce-check 0.5s ease;
+}
+
+.animate-confetti {
+  animation: confetti-fly 0.7s ease-out forwards;
+}
+
+.animate-flame {
+  animation: flame-flicker 1.4s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+.animate-toast-in {
+  animation: toast-in 180ms ease-out;
+}
+
+.canasto {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 42% 42% 46% 46% / 50% 50% 40% 40%;
+  box-shadow: var(--shadow-sm);
+}
+
+.canasto-lg {
+  width: 88px;
+  height: 80px;
+  gap: 8px;
+}
+
+.canasto-md {
+  width: 76px;
+  height: 68px;
+  gap: 7px;
+}
+
+.canasto-sm {
+  width: 48px;
+  height: 44px;
+  gap: 4px;
+}
+
+.canasto-happy {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--color-tomate-300) 0 10px,
+    var(--color-tomate-400) 10px 12px
+  );
+}
+
+.canasto-encouraging {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--color-stone-200) 0 10px,
+    var(--color-stone-300) 10px 12px
+  );
+}
+
+.canasto-eyes {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.canasto-sm .canasto-eyes {
+  gap: 6px;
+}
+
+.canasto-eye-happy {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--color-stone-900);
+}
+
+.canasto-sm .canasto-eye-happy {
+  width: 5px;
+  height: 5px;
+}
+
+.canasto-eye-encouraging {
+  width: 10px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--color-stone-700);
+}
+
+.canasto-mouth-happy {
+  width: 20px;
+  height: 11px;
+  border-bottom: 4px solid var(--color-stone-900);
+  border-radius: 0 0 14px 14px;
+}
+
+.canasto-sm .canasto-mouth-happy {
+  width: 11px;
+  height: 6px;
+  border-bottom-width: 2.5px;
+  border-radius: 0 0 8px 8px;
+}
+
+.canasto-mouth-encouraging {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-stone-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 150ms !important;
+  }
+
+  .animate-confetti,
+  .animate-bounce-check,
+  .animate-flame,
+  .animate-pulse-soft {
+    animation: none !important;
+  }
+
+  [style*="row-thud"],
+  [style*="glow-pulse"] {
+    animation: none !important;
+  }
+}
+
